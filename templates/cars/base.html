@@ -1,0 +1,272 @@
+{% load static humanize %}<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}APEX Motors — Premium Performance & Luxury Cars{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Explore hand-picked performance, luxury and electric cars at APEX Motors. Book a test drive or request a private viewing today.{% endblock %}">
+    <meta name="theme-color" content="#070A0F">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="APEX Motors">
+    <meta property="og:title" content="{% block og_title %}APEX Motors — Drive the extraordinary{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Hand-picked performance, luxury and electric cars. Inspected, history-checked and ready to drive home.{% endblock %}">
+    <meta property="og:image" content="{% static 'cars/images/og-cover.jpg' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'cars/images/favicon.svg' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>document.documentElement.classList.add('js');</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: {
+                            950: '#070A0F',
+                            900: '#0B0F15',
+                            800: '#10161F',
+                            700: '#161E2A',
+                            600: '#1E2836',
+                        },
+                        panel: {
+                            DEFAULT: '#10161F',
+                            2: '#161E2A',
+                        },
+                        accent: {
+                            DEFAULT: '#E11D48',
+                            500: '#F43F5E',
+                            600: '#E11D48',
+                            700: '#BE123C',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        display: ['Manrope', 'Inter', 'ui-sans-serif', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        card: '0 28px 70px -32px rgba(0, 0, 0, 0.9)',
+                        glow: '0 0 42px -10px rgba(225, 29, 72, 0.55)',
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="{% static 'cars/css/main.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-ink-950 font-sans text-slate-300 antialiased selection:bg-accent selection:text-white">
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <!-- ============================== NAVBAR ============================== -->
+    <header id="siteHeader" class="sticky top-0 z-50 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
+        <nav class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8" aria-label="Primary navigation">
+            <a href="{% url 'cars:home' %}" class="group flex shrink-0 items-center gap-3" aria-label="APEX Motors — home">
+                <span class="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-accent-500 to-accent-700 shadow-glow transition duration-300 group-hover:scale-105">
+                    <span class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,.28),transparent_45%)]"></span>
+                    <i data-lucide="gauge" class="relative h-6 w-6 text-white"></i>
+                </span>
+                <span class="flex flex-col leading-none">
+                    <span class="font-display text-xl font-extrabold tracking-[0.18em] text-white">APEX<span class="text-accent-500">.</span></span>
+                    <span class="mt-1 text-[9px] font-semibold uppercase tracking-[0.42em] text-slate-500">Motors</span>
+                </span>
+            </a>
+
+            {% with current=request.resolver_match.url_name %}
+            <div class="hidden items-center gap-9 lg:flex">
+                <a href="{% url 'cars:home' %}" class="nav-link {% if current == 'home' %}is-active{% endif %}">Home</a>
+                <a href="{% url 'cars:car_list' %}" class="nav-link {% if current == 'car_list' or current == 'car_detail' %}is-active{% endif %}">Inventory</a>
+                <a href="{% url 'cars:contact' %}" class="nav-link {% if current == 'contact' %}is-active{% endif %}">About &amp; Contact</a>
+            </div>
+            {% endwith %}
+
+            <div class="flex items-center gap-3">
+                <a href="tel:+15125550184" class="hidden items-center gap-2 text-sm font-medium text-slate-300 transition hover:text-white xl:inline-flex">
+                    <i data-lucide="phone" class="h-4 w-4 text-accent-500"></i>
+                    +1 (512) 555-0184
+                </a>
+                <a href="{% url 'cars:contact' %}#contact-form" class="btn btn-primary hidden !rounded-full !px-5 !py-2.5 sm:inline-flex">
+                    Book a Visit
+                    <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+                </a>
+                <button id="mobileMenuButton" type="button"
+                        class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition hover:border-white/25 hover:bg-white/10 lg:hidden"
+                        aria-label="Toggle navigation menu" aria-controls="mobileMenu" aria-expanded="false">
+                    <i data-lucide="menu" class="h-5 w-5" data-menu-open></i>
+                    <i data-lucide="x" class="hidden h-5 w-5" data-menu-close></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile navigation -->
+        <div id="mobileMenu" class="hidden border-t border-white/5 bg-ink-950/95 px-4 pb-5 pt-3 backdrop-blur-xl lg:hidden">
+            <div class="mx-auto flex max-w-7xl flex-col gap-1">
+                {% with current=request.resolver_match.url_name %}
+                <a href="{% url 'cars:home' %}" class="mobile-link {% if current == 'home' %}is-active{% endif %}">
+                    <span class="flex items-center gap-3"><i data-lucide="car" class="h-4 w-4 text-accent-500"></i>Home</span>
+                    <i data-lucide="arrow-up-right" class="h-4 w-4 text-slate-500"></i>
+                </a>
+                <a href="{% url 'cars:car_list' %}" class="mobile-link {% if current == 'car_list' or current == 'car_detail' %}is-active{% endif %}">
+                    <span class="flex items-center gap-3"><i data-lucide="search" class="h-4 w-4 text-accent-500"></i>Inventory</span>
+                    <i data-lucide="arrow-up-right" class="h-4 w-4 text-slate-500"></i>
+                </a>
+                <a href="{% url 'cars:contact' %}" class="mobile-link {% if current == 'contact' %}is-active{% endif %}">
+                    <span class="flex items-center gap-3"><i data-lucide="map-pin" class="h-4 w-4 text-accent-500"></i>About &amp; Contact</span>
+                    <i data-lucide="arrow-up-right" class="h-4 w-4 text-slate-500"></i>
+                </a>
+                {% endwith %}
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                    <a href="tel:+15125550184" class="btn btn-ghost">
+                        <i data-lucide="phone" class="h-4 w-4"></i>Call us
+                    </a>
+                    <a href="{% url 'cars:contact' %}#contact-form" class="btn btn-primary">Book a Visit</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================== FLASH MESSAGES ============================== -->
+    {% if messages %}
+    <div class="relative z-40 mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8" aria-live="polite">
+        {% for message in messages %}
+        <div data-alert data-autodismiss="{% if 'success' in message.tags %}true{% else %}false{% endif %}"
+             class="mb-3 flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-card backdrop-blur-md
+                    {% if 'success' in message.tags %}border-emerald-400/30 bg-emerald-500/10 text-emerald-50
+                    {% elif 'error' in message.tags %}border-rose-400/40 bg-rose-500/10 text-rose-50
+                    {% elif 'warning' in message.tags %}border-amber-400/40 bg-amber-500/10 text-amber-50
+                    {% else %}border-sky-400/30 bg-sky-500/10 text-sky-50{% endif %}"
+             role="alert">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full
+                         {% if 'success' in message.tags %}bg-emerald-400/20 text-emerald-300
+                         {% elif 'error' in message.tags %}bg-rose-400/20 text-rose-300
+                         {% elif 'warning' in message.tags %}bg-amber-400/20 text-amber-300
+                         {% else %}bg-sky-400/20 text-sky-300{% endif %}">
+                {% if 'success' in message.tags %}
+                    <i data-lucide="check" class="h-4 w-4"></i>
+                {% elif 'error' in message.tags %}
+                    <i data-lucide="x" class="h-4 w-4"></i>
+                {% else %}
+                    <i data-lucide="info" class="h-4 w-4"></i>
+                {% endif %}
+            </span>
+            <p class="flex-1 text-sm leading-6">{{ message }}</p>
+            <button type="button" data-dismiss-alert class="mt-1 rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white" aria-label="Dismiss notification">
+                <i data-lucide="x" class="h-4 w-4"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main id="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ============================== FOOTER ============================== -->
+    <footer class="relative mt-24 overflow-hidden border-t border-white/5 bg-ink-950">
+        <div class="pointer-events-none absolute -top-44 right-0 h-[28rem] w-[28rem] rounded-full bg-accent/10 blur-[120px]"></div>
+        <div class="relative mx-auto grid max-w-7xl gap-12 px-4 pb-14 pt-16 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div class="lg:col-span-4">
+                <a href="{% url 'cars:home' %}" class="inline-flex items-center gap-3" aria-label="APEX Motors — home">
+                    <span class="relative flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-accent-500 to-accent-700 shadow-glow">
+                        <span class="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,.28),transparent_45%)]"></span>
+                        <i data-lucide="gauge" class="relative h-6 w-6 text-white"></i>
+                    </span>
+                    <span class="flex flex-col leading-none">
+                        <span class="font-display text-xl font-extrabold tracking-[0.18em] text-white">APEX<span class="text-accent-500">.</span></span>
+                        <span class="mt-1 text-[9px] font-semibold uppercase tracking-[0.42em] text-slate-500">Motors</span>
+                    </span>
+                </a>
+                <p class="mt-5 max-w-sm text-sm leading-7 text-slate-400">
+                    A modern showroom for people who love to drive. Every car we list is hand-picked, workshop-inspected and priced transparently — no pressure, just great cars.
+                </p>
+                <div class="mt-6 flex items-center gap-3">
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="APEX Motors on Instagram"
+                       class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:border-accent/50 hover:bg-accent/10 hover:text-white">
+                        <i data-lucide="instagram" class="h-4 w-4"></i>
+                    </a>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="APEX Motors on Facebook"
+                       class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:border-accent/50 hover:bg-accent/10 hover:text-white">
+                        <i data-lucide="facebook" class="h-4 w-4"></i>
+                    </a>
+                    <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="APEX Motors on YouTube"
+                       class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:border-accent/50 hover:bg-accent/10 hover:text-white">
+                        <i data-lucide="youtube" class="h-4 w-4"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2">
+                <h3 class="font-display text-xs font-bold uppercase tracking-[0.24em] text-white">Explore</h3>
+                <ul class="mt-5 space-y-3 text-sm">
+                    <li><a href="{% url 'cars:home' %}" class="text-slate-400 transition hover:text-white">Home</a></li>
+                    <li><a href="{% url 'cars:car_list' %}" class="text-slate-400 transition hover:text-white">All inventory</a></li>
+                    <li><a href="{% url 'cars:car_list' %}?body_type=coupe" class="text-slate-400 transition hover:text-white">Coupes</a></li>
+                    <li><a href="{% url 'cars:car_list' %}?fuel_type=electric" class="text-slate-400 transition hover:text-white">Electric cars</a></li>
+                    <li><a href="{% url 'cars:contact' %}" class="text-slate-400 transition hover:text-white">About &amp; contact</a></li>
+                </ul>
+            </div>
+
+            <div class="lg:col-span-3">
+                <h3 class="font-display text-xs font-bold uppercase tracking-[0.24em] text-white">Visit the showroom</h3>
+                <ul class="mt-5 space-y-4 text-sm">
+                    <li class="flex gap-3">
+                        <i data-lucide="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-accent-500"></i>
+                        <span class="leading-6 text-slate-400">742 Performance Drive<br>Austin, TX 78701</span>
+                    </li>
+                    <li>
+                        <a href="tel:+15125550184" class="flex items-center gap-3 text-slate-400 transition hover:text-white">
+                            <i data-lucide="phone" class="h-4 w-4 shrink-0 text-accent-500"></i>+1 (512) 555-0184
+                        </a>
+                    </li>
+                    <li>
+                        <a href="mailto:hello@apexmotors.example" class="flex items-center gap-3 text-slate-400 transition hover:text-white">
+                            <i data-lucide="mail" class="h-4 w-4 shrink-0 text-accent-500"></i>hello@apexmotors.example
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="lg:col-span-3">
+                <h3 class="font-display text-xs font-bold uppercase tracking-[0.24em] text-white">Opening hours</h3>
+                <dl class="mt-5 space-y-3 text-sm">
+                    <div class="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
+                        <dt class="text-slate-400">Mon – Fri</dt>
+                        <dd class="font-medium text-slate-200">9:00 AM – 7:00 PM</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
+                        <dt class="text-slate-400">Saturday</dt>
+                        <dd class="font-medium text-slate-200">10:00 AM – 6:00 PM</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-4 border-b border-white/5 pb-3">
+                        <dt class="text-slate-400">Sunday</dt>
+                        <dd class="font-medium text-slate-200">11:00 AM – 5:00 PM</dd>
+                    </div>
+                </dl>
+                <p class="mt-4 flex items-center gap-2 text-xs text-slate-500">
+                    <i data-lucide="clock" class="h-3.5 w-3.5 text-accent-500"></i>
+                    Private viewings available by appointment.
+                </p>
+            </div>
+        </div>
+
+        <div class="pointer-events-none relative mx-auto max-w-7xl select-none overflow-hidden px-4 sm:px-6 lg:px-8" aria-hidden="true">
+            <p class="footer-wordmark whitespace-nowrap text-[19vw] leading-none">APEX MOTORS</p>
+        </div>
+
+        <div class="relative mx-auto flex max-w-7xl flex-col gap-3 border-t border-white/5 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <p>&copy; {% now "Y" %} APEX Motors. All rights reserved.</p>
+            <p class="flex items-center gap-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-accent-500"></span>
+                Drive the extraordinary.
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="{% static 'cars/js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

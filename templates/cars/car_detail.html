@@ -1,0 +1,540 @@
+{% extends 'cars/base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ car.title }} ({{ car.year }}) — APEX Motors{% endblock %}
+{% block meta_description %}{{ car.year }} {{ car.title }} for sale at APEX Motors. {{ car.mileage|intcomma }} km, {{ car.get_fuel_type_display }}, {{ car.get_transmission_display }}. Book a test drive today.{% endblock %}
+{% block og_title %}{{ car.title }} ({{ car.year }}) — APEX Motors{% endblock %}
+{% block og_description %}{{ car.mileage|intcomma }} km · {{ car.get_fuel_type_display }} · {{ car.get_transmission_display }} · ${{ car.price|floatformat:0|intcomma }}{% endblock %}
+
+{% block content %}
+
+<!-- ============================== CAR OVERVIEW ============================== -->
+<section class="relative overflow-hidden border-b border-white/5 bg-ink-900/50 pb-14 pt-6 sm:pb-20">
+    <div class="pointer-events-none absolute -left-40 top-24 h-96 w-96 rounded-full bg-accent/10 blur-[130px]" aria-hidden="true"></div>
+    <div class="pattern-grid pointer-events-none absolute inset-x-0 top-0 h-72 opacity-35" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-400" aria-label="Breadcrumb">
+            <a href="{% url 'cars:home' %}" class="transition hover:text-white">Home</a>
+            <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-600"></i>
+            <a href="{% url 'cars:car_list' %}" class="transition hover:text-white">Inventory</a>
+            <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-600"></i>
+            <span class="max-w-[16rem] truncate text-slate-200 sm:max-w-none" aria-current="page">{{ car.title }}</span>
+        </nav>
+
+        <div class="mt-6 grid gap-8 lg:grid-cols-12 lg:gap-10">
+            <!-- Gallery -->
+            <div class="reveal lg:col-span-7">
+                <div class="overflow-hidden rounded-3xl border border-white/10 bg-panel shadow-card">
+                    <div id="galleryStage" class="group relative aspect-[16/10] overflow-hidden bg-ink-800">
+                        <img id="galleryMain" src="{{ gallery_urls.0 }}" alt="{{ car.title }} — photo 1 of {{ gallery_urls|length }}"
+                             class="h-full w-full cursor-zoom-in object-cover transition-opacity duration-200" style="transition: opacity .2s ease;">
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-ink-950/30"></div>
+
+                        <div class="absolute left-4 top-4 flex flex-wrap gap-2">
+                            {% if car.is_featured %}
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white shadow-glow">
+                                <i data-lucide="sparkles" class="h-3 w-3"></i>Featured
+                            </span>
+                            {% endif %}
+                            {% if car.is_available %}
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-ink-950/75 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300 backdrop-blur-md">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Available
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-ink-950/75 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300 backdrop-blur-md">
+                                <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>Sold / Reserved
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <button type="button" id="galleryExpand" aria-label="Open full-screen image viewer"
+                                class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-ink-950/65 text-slate-100 backdrop-blur-md transition hover:border-accent hover:bg-accent">
+                            <i data-lucide="expand" class="h-4 w-4"></i>
+                        </button>
+
+                        {% if gallery_urls|length > 1 %}
+                        <button type="button" id="galleryPrev" aria-label="Previous photo"
+                                class="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-ink-950/65 text-white backdrop-blur-md transition hover:border-accent hover:bg-accent sm:left-4">
+                            <i data-lucide="chevron-left" class="h-5 w-5"></i>
+                        </button>
+                        <button type="button" id="galleryNext" aria-label="Next photo"
+                                class="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-ink-950/65 text-white backdrop-blur-md transition hover:border-accent hover:bg-accent sm:right-4">
+                            <i data-lucide="chevron-right" class="h-5 w-5"></i>
+                        </button>
+                        {% endif %}
+
+                        <div class="pointer-events-none absolute bottom-4 right-4 rounded-full border border-white/10 bg-ink-950/70 px-3 py-1.5 text-[11px] font-semibold tracking-wider text-slate-200 backdrop-blur-md">
+                            <span id="galleryCounter">1 / {{ gallery_urls|length }}</span>
+                        </div>
+                    </div>
+
+                    {% if gallery_urls|length > 1 %}
+                    <div id="galleryThumbs" class="flex gap-3 overflow-x-auto p-4" aria-label="Photo thumbnails">
+                        {% for url in gallery_urls %}
+                        <button type="button" class="gallery-thumb aspect-[16/10] w-24 shrink-0 overflow-hidden rounded-xl bg-ink-800 focus-visible:outline-none sm:w-28"
+                                data-index="{{ forloop.counter0 }}" aria-label="Show photo {{ forloop.counter }} of {{ gallery_urls|length }}">
+                            <img src="{{ url }}" alt="{{ car.title }} thumbnail {{ forloop.counter }}" loading="lazy" class="h-full w-full object-cover">
+                        </button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <p class="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                    <i data-lucide="expand" class="h-3.5 w-3.5"></i>
+                    Tap the photo or use the arrows to browse the gallery.
+                </p>
+            </div>
+
+            <!-- Summary -->
+            <div class="reveal lg:col-span-5" style="--reveal-delay: 100ms;">
+                <div class="lg:sticky lg:top-24">
+                    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">{{ car.brand.name }}</p>
+                    <h1 class="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">{{ car.title }}</h1>
+
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        {% if car.is_available %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Available now
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>Sold / Reserved
+                        </span>
+                        {% endif %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300">
+                            <i data-lucide="calendar" class="h-3.5 w-3.5 text-slate-500"></i>{{ car.year }}
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300">
+                            <i data-lucide="car" class="h-3.5 w-3.5 text-slate-500"></i>{{ car.get_body_type_display }}
+                        </span>
+                    </div>
+
+                    <div class="mt-6 rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-7">
+                        <div class="flex flex-wrap items-end justify-between gap-3">
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">Asking price</p>
+                                <p class="mt-1.5 font-display text-4xl font-extrabold tracking-tight text-white">${{ car.price|floatformat:0|intcomma }}</p>
+                            </div>
+                            <p class="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-400">Stock ref APX-{{ car.pk|stringformat:"05d" }}</p>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-500">Finance available · Trade-ins welcome · Nationwide delivery</p>
+
+                        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {% if car.is_available %}
+                            <a href="#inquiry" class="btn btn-primary !py-3.5">
+                                <i data-lucide="calendar" class="h-4 w-4"></i>
+                                Book test drive
+                            </a>
+                            {% else %}
+                            <a href="#inquiry" class="btn btn-primary !py-3.5">
+                                <i data-lucide="message-square" class="h-4 w-4"></i>
+                                Register interest
+                            </a>
+                            {% endif %}
+                            <a href="tel:+15125550184" class="btn btn-ghost !py-3.5">
+                                <i data-lucide="phone" class="h-4 w-4 text-accent-500"></i>
+                                Call showroom
+                            </a>
+                        </div>
+
+                        <dl class="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-white/5 pt-6 sm:grid-cols-4">
+                            <div>
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Mileage</dt>
+                                <dd class="mt-1.5 text-sm font-semibold text-white">{{ car.mileage|intcomma }} km</dd>
+                            </div>
+                            <div>
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Fuel</dt>
+                                <dd class="mt-1.5 text-sm font-semibold text-white">{{ car.get_fuel_type_display }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Gearbox</dt>
+                                <dd class="mt-1.5 text-sm font-semibold text-white">{{ car.get_transmission_display }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Engine</dt>
+                                <dd class="mt-1.5 text-sm font-semibold text-white">{{ car.engine_label }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <ul class="mt-4 grid grid-cols-1 gap-2.5 text-xs text-slate-400 sm:grid-cols-3">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i>150-point inspected</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i>History verified</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-400"></i>7-day exchange</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================== DETAILS + INQUIRY ============================== -->
+<section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+            <!-- Description + specifications -->
+            <div class="space-y-6 lg:col-span-7">
+                <article class="reveal rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-8">
+                    <p class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">
+                        <span class="h-px w-7 bg-accent-500"></span>Overview
+                    </p>
+                    <h2 class="mt-3 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">About this car</h2>
+                    <div class="mt-5 space-y-4 text-[15px] leading-8 text-slate-300">
+                        {{ car.description|linebreaks }}
+                    </div>
+                    <div class="mt-7 flex flex-wrap gap-2 border-t border-white/5 pt-6">
+                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
+                            <i data-lucide="shield" class="h-3.5 w-3.5 text-accent-500"></i>Inspected &amp; warranted
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
+                            <i data-lucide="wallet" class="h-3.5 w-3.5 text-accent-500"></i>Finance &amp; part-exchange
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
+                            <i data-lucide="truck" class="h-3.5 w-3.5 text-accent-500"></i>Home delivery available
+                        </span>
+                    </div>
+                </article>
+
+                <article class="reveal rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-8" style="--reveal-delay: 80ms;">
+                    <p class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">
+                        <span class="h-px w-7 bg-accent-500"></span>Specifications
+                    </p>
+                    <h2 class="mt-3 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">The numbers that matter</h2>
+
+                    <dl class="mt-6 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Brand</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.brand.name }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Model year</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.year }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Body type</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.get_body_type_display }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Mileage</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.mileage|intcomma }} km</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Fuel type</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.get_fuel_type_display }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Transmission</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.get_transmission_display }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Engine</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.engine_label }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Exterior colour</dt>
+                            <dd class="text-sm font-semibold text-white">{{ car.color }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Availability</dt>
+                            <dd class="inline-flex items-center gap-1.5 text-sm font-semibold {% if car.is_available %}text-emerald-300{% else %}text-amber-300{% endif %}">
+                                <span class="h-1.5 w-1.5 rounded-full {% if car.is_available %}bg-emerald-400{% else %}bg-amber-400{% endif %}"></span>
+                                {{ car.availability_label }}
+                            </dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-sm text-slate-400">Stock reference</dt>
+                            <dd class="text-sm font-semibold text-white">APX-{{ car.pk|stringformat:"05d" }}</dd>
+                        </div>
+                    </dl>
+                </article>
+            </div>
+
+            <!-- Inquiry / test-drive form -->
+            <div class="lg:col-span-5">
+                <div id="inquiry" class="reveal rounded-3xl border border-accent/20 bg-gradient-to-b from-ink-700 to-panel p-6 shadow-card sm:p-8" style="--reveal-delay: 140ms;">
+                    <div class="flex items-start gap-4">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-white shadow-glow">
+                            <i data-lucide="calendar" class="h-5 w-5"></i>
+                        </span>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-[0.28em] text-accent-500">Make it yours</p>
+                            <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                                {% if car.is_available %}Book a test drive{% else %}Register your interest{% endif %}
+                            </h2>
+                            <p class="mt-2 text-sm leading-6 text-slate-400">
+                                {% if car.is_available %}
+                                    Pick a date that suits you, or simply send us a question about the {{ car.title }}.
+                                {% else %}
+                                    This car is currently reserved. Send us a note and we'll source a similar build for you.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if submitted %}
+                    <div class="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3.5 text-emerald-50" role="status">
+                        <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                            <i data-lucide="check" class="h-4 w-4"></i>
+                        </span>
+                        <p class="text-sm leading-6">Your request has been received. A showroom specialist will be in touch within one business day.</p>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'cars:car_detail' car.pk %}#inquiry" class="mt-7 space-y-5" data-inquiry-form>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100" role="alert">
+                            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div>
+                            <label for="{{ form.name.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.name.label }}</label>
+                            {{ form.name }}
+                            {% for error in form.name.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                        </div>
+
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="{{ form.email.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.email.label }}</label>
+                                {{ form.email }}
+                                {% for error in form.email.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                            </div>
+                            <div>
+                                <label for="{{ form.phone.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.phone.label }}</label>
+                                {{ form.phone }}
+                                {% for error in form.phone.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="{{ form.inquiry_type.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.inquiry_type.label }}</label>
+                            <div class="relative">
+                                {{ form.inquiry_type }}
+                                <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                            </div>
+                            {% for error in form.inquiry_type.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                        </div>
+
+                        <div data-preferred-date-wrap>
+                            <label for="{{ form.preferred_date.id_for_label }}" class="mb-2 flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">
+                                <span>{{ form.preferred_date.label }}</span>
+                                <span class="text-[10px] font-medium normal-case tracking-normal text-slate-500">Test drives only</span>
+                            </label>
+                            {{ form.preferred_date }}
+                            <p class="mt-1.5 text-[11px] text-slate-500">We'll call or email to confirm the exact time slot.</p>
+                            {% for error in form.preferred_date.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                        </div>
+
+                        <div>
+                            <label for="{{ form.message.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.message.label }} <span class="font-normal normal-case tracking-normal text-slate-500">(optional)</span></label>
+                            {{ form.message }}
+                            {% for error in form.message.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-full !py-4 !text-base">
+                            <i data-lucide="send" class="h-4 w-4"></i>
+                            Send request
+                        </button>
+                        <p class="text-center text-[11px] leading-5 text-slate-500">
+                            By submitting, you agree to be contacted about this vehicle. We never share your details or send spam.
+                        </p>
+                    </form>
+
+                    <div class="mt-6 flex flex-col gap-3 border-t border-white/5 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+                        <a href="tel:+15125550184" class="inline-flex items-center gap-2 text-slate-300 transition hover:text-white">
+                            <i data-lucide="phone" class="h-4 w-4 text-accent-500"></i>+1 (512) 555-0184
+                        </a>
+                        <a href="mailto:hello@apexmotors.example" class="inline-flex items-center gap-2 text-slate-300 transition hover:text-white">
+                            <i data-lucide="mail" class="h-4 w-4 text-accent-500"></i>hello@apexmotors.example
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================== RELATED CARS ============================== -->
+{% if related_cars %}
+<section class="border-t border-white/5 bg-ink-900/40 py-16 sm:py-20" aria-labelledby="related-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">Keep exploring</p>
+                <h2 id="related-heading" class="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">You might also like</h2>
+            </div>
+            <a href="{% url 'cars:car_list' %}" class="btn btn-ghost self-start sm:self-auto">
+                View all inventory
+                <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+            </a>
+        </div>
+
+        <div class="mt-9 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {% for related in related_cars %}
+            <div class="reveal" style="--reveal-delay: {% widthratio forloop.counter0 1 70 %}ms;">
+                {% include 'cars/_car_card.html' with car=related %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ============================== LIGHTBOX ============================== -->
+<div id="lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/95 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="{{ car.title }} image viewer">
+    <button type="button" id="lightboxClose" aria-label="Close image viewer"
+            class="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-accent hover:bg-accent sm:right-6 sm:top-6">
+        <i data-lucide="x" class="h-5 w-5"></i>
+    </button>
+    {% if gallery_urls|length > 1 %}
+    <button type="button" id="lightboxPrev" aria-label="Previous photo"
+            class="absolute left-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-accent hover:bg-accent sm:left-6">
+        <i data-lucide="chevron-left" class="h-6 w-6"></i>
+    </button>
+    <button type="button" id="lightboxNext" aria-label="Next photo"
+            class="absolute right-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:border-accent hover:bg-accent sm:right-6">
+        <i data-lucide="chevron-right" class="h-6 w-6"></i>
+    </button>
+    {% endif %}
+    <figure class="flex max-h-full w-full max-w-6xl flex-col items-center">
+        <img id="lightboxImage" src="{{ gallery_urls.0 }}" alt="{{ car.title }} — enlarged photo" class="max-h-[80vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl">
+        <figcaption id="lightboxCounter" class="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">1 / {{ gallery_urls|length }}</figcaption>
+    </figure>
+</div>
+
+{{ gallery_urls|json_script:"gallery-data" }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    "use strict";
+
+    /* ----------------------------- Gallery & lightbox ----------------------------- */
+    var dataNode = document.getElementById("gallery-data");
+    if (dataNode) {
+        var images = JSON.parse(dataNode.textContent);
+        var mainImage = document.getElementById("galleryMain");
+        var counter = document.getElementById("galleryCounter");
+        var stage = document.getElementById("galleryStage");
+        var thumbs = Array.prototype.slice.call(document.querySelectorAll(".gallery-thumb"));
+        var lightbox = document.getElementById("lightbox");
+        var lightboxImage = document.getElementById("lightboxImage");
+        var lightboxCounter = document.getElementById("lightboxCounter");
+        var current = 0;
+
+        function render(next) {
+            if (!images.length) return;
+            current = (next + images.length) % images.length;
+            var url = images[current];
+            if (mainImage) {
+                mainImage.src = url;
+                mainImage.alt = "{{ car.title|escapejs }} — photo " + (current + 1) + " of " + images.length;
+            }
+            if (counter) counter.textContent = (current + 1) + " / " + images.length;
+            if (lightboxImage) {
+                lightboxImage.src = url;
+                lightboxImage.alt = "{{ car.title|escapejs }} — enlarged photo " + (current + 1);
+            }
+            if (lightboxCounter) {
+                lightboxCounter.textContent = String(current + 1).padStart(2, "0") + " / " + String(images.length).padStart(2, "0");
+            }
+            thumbs.forEach(function (thumb, index) {
+                thumb.classList.toggle("is-active", index === current);
+                thumb.setAttribute("aria-current", index === current ? "true" : "false");
+            });
+        }
+
+        function openLightbox() {
+            if (!lightbox) return;
+            lightbox.classList.remove("hidden");
+            lightbox.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            var closeBtn = document.getElementById("lightboxClose");
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeLightbox() {
+            if (!lightbox) return;
+            lightbox.classList.add("hidden");
+            lightbox.classList.remove("flex");
+            document.body.style.overflow = "";
+            var expandBtn = document.getElementById("galleryExpand");
+            if (expandBtn) expandBtn.focus();
+        }
+
+        thumbs.forEach(function (thumb) {
+            thumb.addEventListener("click", function () {
+                render(parseInt(thumb.dataset.index, 10) || 0);
+            });
+        });
+
+        var prevBtn = document.getElementById("galleryPrev");
+        var nextBtn = document.getElementById("galleryNext");
+        if (prevBtn) prevBtn.addEventListener("click", function () { render(current - 1); });
+        if (nextBtn) nextBtn.addEventListener("click", function () { render(current + 1); });
+
+        var expandBtn = document.getElementById("galleryExpand");
+        if (mainImage) mainImage.addEventListener("click", openLightbox);
+        if (expandBtn) expandBtn.addEventListener("click", openLightbox);
+
+        var closeBtn = document.getElementById("lightboxClose");
+        var lightPrev = document.getElementById("lightboxPrev");
+        var lightNext = document.getElementById("lightboxNext");
+        if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
+        if (lightPrev) lightPrev.addEventListener("click", function (event) { event.stopPropagation(); render(current - 1); });
+        if (lightNext) lightNext.addEventListener("click", function (event) { event.stopPropagation(); render(current + 1); });
+
+        if (lightbox) {
+            lightbox.addEventListener("click", function (event) {
+                if (event.target === lightbox) closeLightbox();
+            });
+        }
+
+        document.addEventListener("keydown", function (event) {
+            if (!lightbox || lightbox.classList.contains("hidden")) return;
+            if (event.key === "Escape") closeLightbox();
+            if (event.key === "ArrowLeft") render(current - 1);
+            if (event.key === "ArrowRight") render(current + 1);
+        });
+
+        /* Touch swipe on the main photo and inside the lightbox */
+        function addSwipe(element) {
+            if (!element) return;
+            var startX = null;
+            var startY = null;
+            element.addEventListener("touchstart", function (event) {
+                if (event.touches.length !== 1) return;
+                startX = event.touches[0].clientX;
+                startY = event.touches[0].clientY;
+            }, { passive: true });
+            element.addEventListener("touchend", function (event) {
+                if (startX === null || event.changedTouches.length !== 1) return;
+                var dx = event.changedTouches[0].clientX - startX;
+                var dy = event.changedTouches[0].clientY - startY;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    render(dx < 0 ? current + 1 : current - 1);
+                }
+                startX = null;
+                startY = null;
+            }, { passive: true });
+        }
+        addSwipe(stage);
+        addSwipe(lightbox);
+
+        render(0);
+    }
+
+    /* Keep validation errors in view after a failed POST */
+    {% if form.errors %}
+    var inquiry = document.getElementById("inquiry");
+    if (inquiry) inquiry.scrollIntoView({ behavior: "smooth", block: "start" });
+    {% endif %}
+})();
+</script>
+{% endblock %}

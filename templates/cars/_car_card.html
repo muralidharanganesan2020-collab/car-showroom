@@ -1,0 +1,62 @@
+{% load static humanize %}
+<article class="card-lift group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-panel shadow-card">
+    <a href="{{ car.get_absolute_url }}" class="relative block aspect-[16/10] overflow-hidden bg-ink-800" aria-label="View details of {{ car.title }}" tabindex="-1">
+        <img src="{% if car.main_image %}{{ car.main_image.url }}{% else %}{% static 'cars/images/fallback-car.jpg' %}{% endif %}"
+             alt="{{ car.title }}"
+             loading="lazy"
+             class="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.06]">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/5 to-transparent"></div>
+
+        <div class="absolute left-4 top-4 flex flex-wrap gap-2">
+            {% if car.is_featured %}
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white shadow-glow">
+                <i data-lucide="sparkles" class="h-3 w-3"></i>Featured
+            </span>
+            {% endif %}
+            {% if not car.is_available %}
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-ink-950/80 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300 backdrop-blur">
+                Sold / Reserved
+            </span>
+            {% endif %}
+        </div>
+
+        <span class="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-200 backdrop-blur-md">
+            <i data-lucide="calendar" class="h-3 w-3 text-accent-500"></i>{{ car.year }}
+        </span>
+    </a>
+
+    <div class="flex flex-1 flex-col p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-3">
+            <p class="text-[11px] font-bold uppercase tracking-[0.24em] text-accent-500">{{ car.brand.name }}</p>
+            <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">{{ car.get_body_type_display }}</p>
+        </div>
+
+        <h3 class="mt-2 font-display text-xl font-bold leading-snug text-white">
+            <a href="{{ car.get_absolute_url }}" class="transition duration-200 hover:text-accent-500">{{ car.title }}</a>
+        </h3>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-slate-300">
+                <i data-lucide="gauge" class="h-3.5 w-3.5 text-slate-500"></i>{{ car.mileage|intcomma }} km
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-slate-300">
+                <i data-lucide="fuel" class="h-3.5 w-3.5 text-slate-500"></i>{{ car.get_fuel_type_display }}
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-slate-300">
+                <i data-lucide="cog" class="h-3.5 w-3.5 text-slate-500"></i>{{ car.get_transmission_display }}
+            </span>
+        </div>
+
+        <div class="mt-auto flex items-end justify-between gap-4 border-t border-white/5 pt-5">
+            <div>
+                <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Asking price</p>
+                <p class="mt-1 font-display text-2xl font-extrabold tracking-tight text-white">${{ car.price|floatformat:0|intcomma }}</p>
+            </div>
+            <a href="{{ car.get_absolute_url }}"
+               class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-200 transition duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white group-hover:shadow-glow"
+               aria-label="View details of {{ car.title }}">
+                <i data-lucide="arrow-up-right" class="h-5 w-5"></i>
+            </a>
+        </div>
+    </div>
+</article>

@@ -1,0 +1,267 @@
+{% extends 'cars/base.html' %}
+{% load static %}
+
+{% block title %}Contact & Visit — APEX Motors Austin{% endblock %}
+{% block meta_description %}Visit APEX Motors at 742 Performance Drive, Austin, TX. Call +1 (512) 555-0184, check opening hours or send our showroom team a message.{% endblock %}
+
+{% block content %}
+
+<!-- ============================== PAGE HEADER ============================== -->
+<section class="relative isolate overflow-hidden border-b border-white/5 bg-ink-900">
+    <div class="absolute inset-0 -z-10">
+        <img src="{% static 'cars/images/showroom.jpg' %}" alt="" class="h-full w-full object-cover object-center opacity-45">
+        <div class="page-hero-vignette absolute inset-0"></div>
+    </div>
+    <div class="pattern-grid pointer-events-none absolute inset-0 -z-10 opacity-40" aria-hidden="true"></div>
+
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <nav class="flex items-center gap-2 text-xs font-medium text-slate-400" aria-label="Breadcrumb">
+            <a href="{% url 'cars:home' %}" class="transition hover:text-white">Home</a>
+            <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-600"></i>
+            <span class="text-slate-200" aria-current="page">About &amp; Contact</span>
+        </nav>
+
+        <div class="mt-6 max-w-2xl">
+            <p class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">
+                <span class="h-px w-8 bg-accent-500"></span>Visit the showroom
+            </p>
+            <h1 class="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Let's talk cars.
+            </h1>
+            <p class="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+                Questions about a car, finance or a trade-in? Drop by for a coffee and a browse, call us, or send a message and we'll get right back to you.
+            </p>
+            <div class="mt-7 flex flex-wrap gap-3">
+                <a href="#contact-form" class="btn btn-primary">
+                    <i data-lucide="message-square" class="h-4 w-4"></i>
+                    Send a message
+                </a>
+                <a href="tel:+15125550184" class="btn btn-ghost">
+                    <i data-lucide="phone" class="h-4 w-4 text-accent-500"></i>
+                    +1 (512) 555-0184
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================== CONTACT DETAILS + FORM ============================== -->
+<section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+
+            <!-- Showroom information -->
+            <div class="space-y-6 lg:col-span-5">
+                <div class="reveal rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-7">
+                    <p class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">
+                        <span class="h-px w-7 bg-accent-500"></span>Find us
+                    </p>
+                    <h2 class="mt-3 font-display text-2xl font-extrabold tracking-tight text-white">APEX Motors Austin</h2>
+
+                    <div class="mt-5 h-56 overflow-hidden rounded-2xl border border-white/10 sm:h-64">
+                        <div class="map-panel flex h-full w-full items-center justify-center">
+                            <span class="relative flex h-16 w-16 items-center justify-center">
+                                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-500/40"></span>
+                                <span class="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-accent text-white shadow-glow">
+                                    <i data-lucide="map-pin" class="h-5 w-5"></i>
+                                </span>
+                            </span>
+                            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-ink-950/80 px-4 py-3 backdrop-blur-md">
+                                <div class="min-w-0">
+                                    <p class="truncate font-display text-sm font-bold text-white">742 Performance Drive</p>
+                                    <p class="mt-0.5 truncate text-[11px] text-slate-400">Austin, TX 78701 · South Congress</p>
+                                </div>
+                                <a href="https://www.google.com/maps/search/?api=1&amp;query=742+Performance+Drive+Austin+TX+78701" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-bold text-ink-950 transition hover:bg-slate-200">
+                                    Directions
+                                    <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 grid grid-cols-1 gap-3">
+                        <a href="tel:+15125550184" class="group flex items-start gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-4 transition hover:border-accent/40 hover:bg-white/[0.05]">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent-500 transition group-hover:bg-accent group-hover:text-white">
+                                <i data-lucide="phone" class="h-4 w-4"></i>
+                            </span>
+                            <span>
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Call us</span>
+                                <span class="mt-1 block text-sm font-semibold text-white">+1 (512) 555-0184</span>
+                            </span>
+                        </a>
+                        <a href="mailto:hello@apexmotors.example" class="group flex items-start gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-4 transition hover:border-accent/40 hover:bg-white/[0.05]">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent-500 transition group-hover:bg-accent group-hover:text-white">
+                                <i data-lucide="mail" class="h-4 w-4"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Email us</span>
+                                <span class="mt-1 block truncate text-sm font-semibold text-white">hello@apexmotors.example</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="reveal rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-7" style="--reveal-delay: 80ms;">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent-500">
+                            <i data-lucide="clock" class="h-4 w-4"></i>
+                        </span>
+                        <h2 class="font-display text-xl font-bold text-white">Opening hours</h2>
+                    </div>
+                    <dl class="mt-5 space-y-0 text-sm">
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-slate-400">Monday – Friday</dt>
+                            <dd class="font-semibold text-slate-100">9:00 AM – 7:00 PM</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-slate-400">Saturday</dt>
+                            <dd class="font-semibold text-slate-100">10:00 AM – 6:00 PM</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 border-b border-white/5 py-3.5">
+                            <dt class="text-slate-400">Sunday</dt>
+                            <dd class="font-semibold text-slate-100">11:00 AM – 5:00 PM</dd>
+                        </div>
+                    </dl>
+                    <p class="mt-4 flex items-start gap-2 text-xs leading-6 text-slate-500">
+                        <i data-lucide="info" class="mt-1 h-3.5 w-3.5 shrink-0 text-accent-500"></i>
+                        Private viewings and out-of-hours test drives can be arranged by appointment — just ask.
+                    </p>
+                </div>
+            </div>
+
+            <!-- General contact form -->
+            <div class="lg:col-span-7">
+                <div id="contact-form" class="reveal rounded-3xl border border-white/10 bg-gradient-to-b from-ink-700 to-panel p-6 shadow-card sm:p-8 lg:p-10" style="--reveal-delay: 140ms;">
+                    <div class="flex items-start gap-4">
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-white shadow-glow">
+                            <i data-lucide="message-square" class="h-5 w-5"></i>
+                        </span>
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-[0.28em] text-accent-500">Get in touch</p>
+                            <h2 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Send us a message</h2>
+                            <p class="mt-2 max-w-xl text-sm leading-7 text-slate-400">
+                                Tell us what you're looking for — a particular model, finance advice, a trade-in valuation or anything else. A real person will reply within one business day.
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if submitted %}
+                    <div class="mt-7 flex items-start gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3.5 text-emerald-50" role="status">
+                        <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
+                            <i data-lucide="check" class="h-4 w-4"></i>
+                        </span>
+                        <p class="text-sm leading-6">Thanks for getting in touch. Your message is with our showroom team and we'll be back to you shortly.</p>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'cars:contact' %}#contact-form" class="mt-8">
+                        {% csrf_token %}
+                        <input type="hidden" name="inquiry_type" value="{{ form.inquiry_type.value|default:'general' }}">
+
+                        {% if form.non_field_errors %}
+                        <div class="mb-6 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100" role="alert">
+                            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="grid gap-6 sm:grid-cols-2">
+                            <div>
+                                <label for="{{ form.name.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.name.label }}</label>
+                                {{ form.name }}
+                                {% for error in form.name.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                            </div>
+                            <div>
+                                <label for="{{ form.email.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.email.label }}</label>
+                                {{ form.email }}
+                                {% for error in form.email.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="{{ form.phone.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.phone.label }}</label>
+                                {{ form.phone }}
+                                {% for error in form.phone.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="{{ form.message.id_for_label }}" class="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-300">{{ form.message.label }}</label>
+                                {{ form.message }}
+                                {% for error in form.message.errors %}<p class="mt-1.5 text-xs font-medium text-rose-400">{{ error }}</p>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <button type="submit" class="btn btn-primary !py-4 !px-7 !text-base">
+                                <i data-lucide="send" class="h-4 w-4"></i>
+                                Send message
+                            </button>
+                            <p class="max-w-xs text-xs leading-6 text-slate-500">
+                                Prefer to talk? Call <a href="tel:+15125550184" class="font-semibold text-slate-300 underline decoration-white/20 underline-offset-4 transition hover:text-white">+1 (512) 555-0184</a>.
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================== HOW WE CAN HELP ============================== -->
+<section class="border-t border-white/5 bg-ink-900/40 py-16 sm:py-20" aria-labelledby="help-heading">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mx-auto max-w-2xl text-center">
+            <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">Here to help</p>
+            <h2 id="help-heading" class="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">More than a showroom</h2>
+            <p class="mt-4 text-base leading-7 text-slate-400">From the first question to the first mile, our team is with you the whole way.</p>
+        </div>
+
+        <div class="mt-11 grid gap-6 md:grid-cols-3">
+            <div class="reveal rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-7">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent-500">
+                    <i data-lucide="calendar" class="h-5 w-5"></i>
+                </span>
+                <h3 class="mt-5 font-display text-xl font-bold text-white">Test drives</h3>
+                <p class="mt-3 text-sm leading-7 text-slate-400">
+                    Pick a car online, choose a date and we'll have it cleaned, charged or fuelled and waiting for you. Bring your licence and take your time.
+                </p>
+                <a href="{% url 'cars:car_list' %}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent-500 transition hover:text-white">
+                    Choose a car <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </a>
+            </div>
+
+            <div class="reveal rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-7" style="--reveal-delay: 90ms;">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent-500">
+                    <i data-lucide="wallet" class="h-5 w-5"></i>
+                </span>
+                <h3 class="mt-5 font-display text-xl font-bold text-white">Finance &amp; trade-ins</h3>
+                <p class="mt-3 text-sm leading-7 text-slate-400">
+                    We compare plans from a panel of lenders to find a monthly payment that fits, and we'll value your current car against any vehicle in stock.
+                </p>
+                <a href="#contact-form" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent-500 transition hover:text-white">
+                    Ask for a quote <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </a>
+            </div>
+
+            <div class="reveal rounded-3xl border border-white/10 bg-panel p-6 shadow-card sm:p-7" style="--reveal-delay: 180ms;">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent-500">
+                    <i data-lucide="truck" class="h-5 w-5"></i>
+                </span>
+                <h3 class="mt-5 font-display text-xl font-bold text-white">Delivery &amp; aftercare</h3>
+                <p class="mt-3 text-sm leading-7 text-slate-400">
+                    Enjoy insured nationwide delivery to your door, a 7-day exchange promise and a dedicated point of contact for any questions after handover.
+                </p>
+                <a href="tel:+15125550184" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent-500 transition hover:text-white">
+                    Call the team <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+{% if form.errors %}
+<script>
+    document.getElementById("contact-form").scrollIntoView({ behavior: "smooth", block: "start" });
+</script>
+{% endif %}
+{% endblock %}

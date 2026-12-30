@@ -1,0 +1,267 @@
+{% extends 'cars/base.html' %}
+{% load static humanize %}
+
+{% block title %}Inventory — APEX Motors{% endblock %}
+{% block meta_description %}Browse every available car at APEX Motors. Filter by brand, fuel type, transmission, body style and budget to find your next car.{% endblock %}
+
+{% block content %}
+
+<!-- ============================== PAGE HEADER ============================== -->
+<section class="relative isolate overflow-hidden border-b border-white/5 bg-ink-900">
+    <div class="absolute inset-0 -z-10">
+        <img src="{% static 'cars/images/hero.jpg' %}" alt="" class="h-full w-full object-cover object-center opacity-45">
+        <div class="page-hero-vignette absolute inset-0"></div>
+    </div>
+    <div class="pattern-grid pointer-events-none absolute inset-0 -z-10 opacity-40" aria-hidden="true"></div>
+
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <nav class="flex items-center gap-2 text-xs font-medium text-slate-400" aria-label="Breadcrumb">
+            <a href="{% url 'cars:home' %}" class="transition hover:text-white">Home</a>
+            <i data-lucide="chevron-right" class="h-3.5 w-3.5 text-slate-600"></i>
+            <span class="text-slate-200" aria-current="page">Inventory</span>
+        </nav>
+
+        <div class="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div class="max-w-2xl">
+                <p class="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.3em] text-accent-500">
+                    <span class="h-px w-8 bg-accent-500"></span>Find your next car
+                </p>
+                <h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                    Explore the inventory
+                </h1>
+                <p class="mt-4 text-base leading-7 text-slate-300">
+                    Every available car in one place. Narrow things down with the filters, or search by model, brand or colour.
+                </p>
+            </div>
+            <div class="inline-flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-ink-950/60 px-5 py-3 backdrop-blur-md">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent/15 text-accent-500">
+                    <i data-lucide="car" class="h-4 w-4"></i>
+                </span>
+                <div>
+                    <p class="font-display text-lg font-extrabold leading-none text-white">{{ total_count }}</p>
+                    <p class="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Available now</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================== INVENTORY ============================== -->
+<section class="py-10 sm:py-14">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <form method="get" action="{% url 'cars:car_list' %}" id="filterForm">
+            <!-- Toolbar -->
+            <div class="flex flex-col gap-3 rounded-2xl border border-white/10 bg-panel p-3 shadow-card sm:flex-row sm:items-center">
+                <div class="relative flex-1">
+                    <label for="toolbar-search" class="sr-only">Search inventory</label>
+                    <i data-lucide="search" class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                    <input id="toolbar-search" type="search" name="q" value="{{ filters.q }}" placeholder="Search by model, brand or colour…"
+                           class="w-full rounded-xl border border-white/10 bg-white/[0.04] py-3 pl-11 pr-4 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-accent focus:bg-white/[0.06] focus:ring-2 focus:ring-accent/25">
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" id="filterToggle"
+                            class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-accent/50 hover:bg-accent/10 lg:hidden"
+                            aria-controls="filterSidebar" aria-expanded="false">
+                        <i data-lucide="sliders-horizontal" class="h-4 w-4 text-accent-500"></i>
+                        <span data-filter-label>Filters</span>
+                        {% if active_filter_count %}
+                        <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">{{ active_filter_count }}</span>
+                        {% endif %}
+                    </button>
+
+                    <div class="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+                        <label for="sort-select" class="sr-only">Sort cars</label>
+                        <select id="sort-select" name="sort" onchange="this.form.submit()"
+                                class="w-full appearance-none rounded-xl border border-white/10 bg-panel-2 py-3 pl-4 pr-10 text-sm font-medium text-slate-100 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25">
+                            {% for value, label in sort_choices %}
+                            <option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <!-- Filters sidebar (collapsible on mobile) -->
+                <aside id="filterSidebar" class="hidden lg:col-span-3 lg:block" aria-label="Filter cars">
+                    <div class="rounded-2xl border border-white/10 bg-panel p-5 shadow-card lg:sticky lg:top-24">
+                        <div class="flex items-center justify-between gap-3 border-b border-white/5 pb-4">
+                            <h2 class="flex items-center gap-2 font-display text-base font-bold text-white">
+                                <i data-lucide="sliders-horizontal" class="h-4 w-4 text-accent-500"></i>
+                                Refine results
+                            </h2>
+                            {% if has_active_filters %}
+                            <a href="{% url 'cars:car_list' %}" class="text-xs font-semibold text-slate-400 transition hover:text-accent-500">Reset</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-5 space-y-5">
+                            <div>
+                                <label for="filter-brand" class="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Brand</label>
+                                <div class="relative">
+                                    <select id="filter-brand" name="brand"
+                                            class="w-full appearance-none rounded-xl border border-white/10 bg-panel-2 py-2.5 pl-4 pr-10 text-sm text-slate-100 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25">
+                                        <option value="">All brands</option>
+                                        {% for brand in brands %}
+                                        <option value="{{ brand.pk }}" {% if filters.brand == brand.pk|stringformat:"s" %}selected{% endif %}>{{ brand.name }}{% if brand.available_count %} ({{ brand.available_count }}){% endif %}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="filter-fuel" class="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Fuel type</label>
+                                <div class="relative">
+                                    <select id="filter-fuel" name="fuel_type"
+                                            class="w-full appearance-none rounded-xl border border-white/10 bg-panel-2 py-2.5 pl-4 pr-10 text-sm text-slate-100 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25">
+                                        <option value="">Any fuel</option>
+                                        {% for value, label in fuel_choices %}
+                                        <option value="{{ value }}" {% if filters.fuel_type == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="filter-transmission" class="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Transmission</label>
+                                <div class="relative">
+                                    <select id="filter-transmission" name="transmission"
+                                            class="w-full appearance-none rounded-xl border border-white/10 bg-panel-2 py-2.5 pl-4 pr-10 text-sm text-slate-100 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25">
+                                        <option value="">Any transmission</option>
+                                        {% for value, label in transmission_choices %}
+                                        <option value="{{ value }}" {% if filters.transmission == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="filter-body" class="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Body type</label>
+                                <div class="relative">
+                                    <select id="filter-body" name="body_type"
+                                            class="w-full appearance-none rounded-xl border border-white/10 bg-panel-2 py-2.5 pl-4 pr-10 text-sm text-slate-100 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25">
+                                        <option value="">Any body type</option>
+                                        {% for value, label in body_choices %}
+                                        <option value="{{ value }}" {% if filters.body_type == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <i data-lucide="chevron-down" class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="filter-price" class="mb-2 block text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">Maximum price (USD)</label>
+                                <div class="relative">
+                                    <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-500">$</span>
+                                    <input id="filter-price" type="number" name="max_price" value="{{ filters.max_price }}" min="0" step="1000" inputmode="numeric" placeholder="Any budget"
+                                           class="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 pl-8 pr-4 text-sm text-slate-100 placeholder-slate-500 outline-none transition focus:border-accent focus:bg-white/[0.06] focus:ring-2 focus:ring-accent/25">
+                                </div>
+                            </div>
+
+                            <div class="space-y-3 border-t border-white/5 pt-5">
+                                <button type="submit" class="btn btn-primary w-full">
+                                    <i data-lucide="search" class="h-4 w-4"></i>
+                                    Apply filters
+                                </button>
+                                {% if has_active_filters %}
+                                <a href="{% url 'cars:car_list' %}" class="btn btn-ghost w-full !py-2.5">Clear all filters</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Results -->
+                <div class="lg:col-span-9">
+                    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-sm text-slate-400">
+                            {% if total_count %}
+                                Showing <span class="font-semibold text-white">{{ page_obj.start_index }}–{{ page_obj.end_index }}</span>
+                                of <span class="font-semibold text-white">{{ total_count }}</span> {{ total_count|pluralize:"vehicle,vehicles" }}
+                                {% if filters.q %} for <span class="font-semibold text-accent-500">“{{ filters.q }}”</span>{% endif %}
+                            {% else %}
+                                No matching vehicles
+                            {% endif %}
+                        </p>
+                        {% if has_active_filters %}
+                        <p class="text-xs font-medium text-slate-500">{{ active_filter_count }} active filter{{ active_filter_count|pluralize }}</p>
+                        {% endif %}
+                    </div>
+
+                    {% if page_obj.object_list %}
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        {% for car in page_obj.object_list %}
+                        <div class="reveal" style="--reveal-delay: {% widthratio forloop.counter0 1 55 %}ms;">
+                            {% include 'cars/_car_card.html' with car=car %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <nav class="mt-12 flex flex-col items-center justify-between gap-4 sm:flex-row" aria-label="Inventory pagination">
+                        {% if page_obj.has_previous %}
+                        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}" class="pagination-link">
+                            <i data-lucide="arrow-left" class="mr-1.5 h-4 w-4"></i>Previous
+                        </a>
+                        {% else %}
+                        <span class="pagination-link is-disabled" aria-disabled="true">
+                            <i data-lucide="arrow-left" class="mr-1.5 h-4 w-4"></i>Previous
+                        </span>
+                        {% endif %}
+
+                        <div class="flex flex-wrap items-center justify-center gap-1.5">
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if num == page_obj.number %}
+                                <span class="pagination-link is-current" aria-current="page">{{ num }}</span>
+                                {% elif num == 1 or num == page_obj.paginator.num_pages or num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                                <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ num }}" class="pagination-link" aria-label="Go to page {{ num }}">{{ num }}</a>
+                                {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
+                                <span class="px-1 text-sm text-slate-600" aria-hidden="true">…</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% if page_obj.has_next %}
+                        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}" class="pagination-link">
+                            Next<i data-lucide="arrow-right" class="ml-1.5 h-4 w-4"></i>
+                        </a>
+                        {% else %}
+                        <span class="pagination-link is-disabled" aria-disabled="true">
+                            Next<i data-lucide="arrow-right" class="ml-1.5 h-4 w-4"></i>
+                        </span>
+                        {% endif %}
+                    </nav>
+                    {% endif %}
+
+                    {% else %}
+                    <!-- Empty state -->
+                    <div class="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-16 text-center sm:py-20">
+                        <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/10 text-accent-500">
+                            <i data-lucide="search" class="h-7 w-7"></i>
+                        </span>
+                        <h2 class="mt-5 font-display text-2xl font-bold text-white">No cars match those filters</h2>
+                        <p class="mx-auto mt-3 max-w-md text-sm leading-7 text-slate-400">
+                            Try widening your budget, choosing a different brand or clearing a couple of filters. New stock arrives every week.
+                        </p>
+                        <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                            <a href="{% url 'cars:car_list' %}" class="btn btn-primary">
+                                <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                                Clear all filters
+                            </a>
+                            <a href="{% url 'cars:contact' %}#contact-form" class="btn btn-ghost">Tell us what you want</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}
